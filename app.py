@@ -152,6 +152,7 @@ with tab1:
         - **Magnesium Hazard**: Suitable (<50%), Unsuitable (>50%).
         """)
 
+
 with tab2:
     plot_option = st.selectbox(
         "Select Diagram Type:",
@@ -199,8 +200,32 @@ with tab2:
                 figformat='png'
             )
 
-        st.image("water_plot.png", use_container_width=True)
+            fig = plt.gcf()
+            ax = fig.axes[0]
 
+            handles, labels = ax.get_legend_handles_labels()
+
+            if handles:
+                ax.legend(
+                    handles,
+                    labels,
+                    loc='center left',
+                    bbox_to_anchor=(1.02, 0.5),
+                    fontsize=8,
+                    ncol=2,
+                    frameon=True
+                )
+
+            fig.subplots_adjust(right=0.75, bottom=0.15)
+            fig.savefig(
+                "water_plot.png",
+                dpi=300,
+                bbox_inches="tight"
+            )
+
+        st.image("water_plot.png", use_container_width=True)
 
 with tab3:
     st.dataframe(df)
+
+   
