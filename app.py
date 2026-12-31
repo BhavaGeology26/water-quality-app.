@@ -153,16 +153,54 @@ with tab1:
         """)
 
 with tab2:
-    plot_option = st.selectbox("Select Diagram Type:", ["Gibbs", "Triangle Piper", "Rectangle Piper", "Durov", "HFE-D", "Stiff", "Chadha", "Gaillardet", "Schoeller", "Chernoff"])
+    plot_option = st.selectbox(
+        "Select Diagram Type:",
+        ["Gibbs", "Triangle Piper", "Rectangle Piper", "Durov",
+         "HFE-D", "Stiff", "Chadha", "Gaillardet", "Schoeller", "Chernoff"]
+    )
+
+    alpha_value = st.slider(
+        "Sample point transparency (Alpha)",
+        0.1, 1.0, 0.85, 0.05
+    )
+
     if st.button("Generate Selected Plot"):
         with contextlib.redirect_stdout(io.StringIO()):
             plot_df = df.copy().rename(columns={'Sample_ID': 'Sample'})
-            for col, val in [("Color","blue"), ("Marker","o"), ("Size",50), ("Alpha",0.8), ("Label","Site")]:
-                if col not in plot_df.columns: plot_df[col] = val
-            
-            plot_map = {"Gibbs": gibbs, "Triangle Piper": triangle_piper, "Rectangle Piper": rectangle_piper, "Durov": durvo, "HFE-D": hfed, "Stiff": stiff, "Chadha": chadha, "Gaillardet": gaillardet, "Schoeller": schoeller, "Chernoff": chernoff}
-            plot_map[plot_option].plot(plot_df, unit='mg/L', figname="water_plot", figformat='png')
+
+            palette = plt.get_cmap("tab20")
+            plot_df["Color"] = [
+                plt.matplotlib.colors.to_hex(palette(i % 20))
+                for i in range(len(plot_df))
+            ]
+
+            plot_df["Marker"] = "o"
+            plot_df["Size"] = 50
+            plot_df["Alpha"] = alpha_value
+            plot_df["Label"] = plot_df["Sample"].astype(str)
+
+            plot_map = {
+                "Gibbs": gibbs,
+                "Triangle Piper": triangle_piper,
+                "Rectangle Piper": rectangle_piper,
+                "Durov": durvo,
+                "HFE-D": hfed,
+                "Stiff": stiff,
+                "Chadha": chadha,
+                "Gaillardet": gaillardet,
+                "Schoeller": schoeller,
+                "Chernoff": chernoff
+            }
+
+            plot_map[plot_option].plot(
+                plot_df,
+                unit='mg/L',
+                figname="water_plot",
+                figformat='png'
+            )
+
         st.image("water_plot.png", use_container_width=True)
+
 
 with tab3:
     st.dataframe(df)
